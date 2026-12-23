@@ -14,7 +14,8 @@ MONO = "ui-monospace,SFMono-Regular,Consolas,Menlo,monospace"
 BG, TXT, FRACO, COR, RISCO = "#111110", "#e4e2dd", "#8d8b87", "#ffffff", "#77756f"
 
 # ---- tesserato (o "quadrado 4D") em ASCII ----
-COLS, ROWS, CW, LH = 52, 29, 6.0, 10.0
+COLS, ROWS, CW, LH = 62, 33, 5.4, 9.0
+CORES = ("#4f4d49", "#7a7872", "#aeaca6")   # longe, meio, perto: só cinza
 VERTICES = list(itertools.product((-1, 1), repeat=4))
 ARESTAS = [(a, b) for a, b in itertools.combinations(VERTICES, 2) if sum(p != q for p, q in zip(a, b)) == 1]
 
@@ -25,49 +26,60 @@ def projeta(v, giro):
     x, w = x * math.cos(giro) - w * math.sin(giro), x * math.sin(giro) + w * math.cos(giro)
     k = 3 / (3 - w)                      # 4D -> 3D
     x, y, z = x * k, y * k, z * k
-    x, z = x * math.cos(0.42) - z * math.sin(0.42), x * math.sin(0.42) + z * math.cos(0.42)
-    y, z = y * math.cos(0.30) - z * math.sin(0.30), y * math.sin(0.30) + z * math.cos(0.30)
-    k = 7 / (7 - z)                      # 3D -> tela
+    x, z = x * math.cos(0.45) - z * math.sin(0.45), x * math.sin(0.45) + z * math.cos(0.45)
+    y, z = y * math.cos(0.33) - z * math.sin(0.33), y * math.sin(0.33) + z * math.cos(0.33)
+    k = 8 / (8 - z)                      # 3D -> tela
     return x * k, y * k, z
 
 
 def quadro(giro):
-    pontos = {v: projeta(v, giro) for v in VERTICES}
+    """Grade {(coluna, linha): (profundidade, caractere)} de um instante."""
+    escala = 11.4
     tela = {}
 
-    def pinta(px, py, prof, letra):
-        col = round((COLS - 1) / 2 + px * 9.6)
-        lin = round((ROWS - 1) / 2 + py * 9.6 * CW / LH)
+    def celula(x, y):
+        return (COLS - 1) / 2 + x * escala, (ROWS - 1) / 2 + y * escala * CW / LH
+
+    def pinta(col, lin, prof, letra):
+        col, lin = round(col), round(lin)
         if 0 <= col < COLS and 0 <= lin < ROWS and prof >= tela.get((col, lin), (-99, ""))[0]:
             tela[col, lin] = (prof, letra)
 
+    pontos = {v: projeta(v, giro) for v in VERTICES}
     for a, b in ARESTAS:
         (x1, y1, z1), (x2, y2, z2) = pontos[a], pontos[b]
-        # o caractere segue a direção da aresta na tela (em células, não em pixels)
-        inclina = math.degrees(math.atan2((y2 - y1) * CW / LH, x2 - x1)) % 180
-        letra = "-" if inclina < 14 or inclina > 166 else "|" if 66 < inclina < 114 else "\\" if inclina < 90 else "/"
-        for i in range(61):
-            f = i / 60
-            pinta(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, z1 + (z2 - z1) * f, letra)
+        (c1, l1), (c2, l2) = celula(x1, y1), celula(x2, y2)
+        # um caractere por coluna (ou por linha): o traço sai fino, sem dobrar
+        passos = max(1, round(max(abs(c2 - c1), abs(l2 - l1))))
+        inclina = math.degrees(math.atan2(l2 - l1, c2 - c1)) % 180
+        letra = "-" if inclina < 15 or inclina > 165 else "|" if 60 < inclina < 120 else "\\" if inclina < 90 else "/"
+        for i in range(passos + 1):
+            f = i / passos
+            pinta(c1 + (c2 - c1) * f, l1 + (l2 - l1) * f, z1 + (z2 - z1) * f, letra)
     for x, y, z in pontos.values():
-        pinta(x, y, z + 0.2, "@")
-    return ["".join(tela.get((c, l), (0, " "))[1] for c in range(COLS)).rstrip() for l in range(ROWS)]
+        pinta(*celula(x, y), z + 0.3, "@" if z > 0 else "o")
+    return tela
 
 
-def tesserato(x0, y0, quadros=36, seg=3.0):
+def tesserato(x0, y0, quadros=48, seg=4.0):
     """Um quarto de volta em XW leva o tesserato nele mesmo, então o ciclo de pi/2 fecha sem emenda."""
     fatia = seg / quadros
     # anima mesmo com as animações do sistema desligadas (mesma escolha do portfólio)
     saida = f"<style>.f{{opacity:0;animation:f {seg}s step-end infinite}}@keyframes f{{0%{{opacity:1}}{100 / quadros:.4f}%,100%{{opacity:0}}}}</style>"
     for i in range(quadros):
-        tsp = ""
-        for j, linha in enumerate(quadro(i / quadros * math.pi / 2)):
-            corte = linha.lstrip()
-            if corte:
-                tsp += (f'<tspan x="{x0 + (len(linha) - len(corte)) * CW:.1f}" y="{y0 + j * LH:.1f}" '
-                        f'textLength="{len(corte) * CW:.1f}">{escape(corte)}</tspan>')
-        saida += (f'<text class="f" style="animation-delay:-{(quadros - i) % quadros * fatia:.3f}s" xml:space="preserve" '
-                  f'font-size="10" font-weight="700" fill="{COR}">{tsp}</text>')
+        tela = quadro(i / quadros * math.pi / 2)
+        camadas = ""
+        for nivel, cor in enumerate(CORES):
+            tsp = ""
+            for lin in range(ROWS):
+                linha = "".join(tela[c, lin][1] if (c, lin) in tela and (tela[c, lin][0] > -0.7) + (tela[c, lin][0] > 0.7) == nivel
+                                else " " for c in range(COLS)).rstrip()
+                corte = linha.lstrip()
+                if corte:
+                    tsp += (f'<tspan x="{x0 + (len(linha) - len(corte)) * CW:.1f}" y="{y0 + lin * LH:.1f}" '
+                            f'textLength="{len(corte) * CW:.1f}">{escape(corte)}</tspan>')
+            camadas += f'<text xml:space="preserve" fill="{cor}">{tsp}</text>'
+        saida += f'<g class="f" style="animation-delay:-{(quadros - i) % quadros * fatia:.3f}s" font-size="9.5" font-weight="700">{camadas}</g>'
     return saida
 
 
@@ -208,8 +220,8 @@ c = papel(880, 372)
 c += hachura(8, 270, 130, 90, 70, 1) + hachura(720, 48, 130, 70, 60, 2) + hachura(800, 280, 40, 80, 30, 3, 0.2)
 c += ferve(lambda i: moldura(880, 372, 10)(i) + linha(risco([(8, 40), (872, 40)], 70 + i, 1.2)) + estrela(26, 22, 13, 80 + i))
 c += t(440, 27, "lucas@smartlcs: ~", FRACO, 12, extra='text-anchor="middle"')
-c += tesserato(22, 66)
-c += ferve(lambda i: estrela(292, 98, 36, 90 + i))   # a estrela por cima do cubo, como na foto
+c += tesserato(26, 64)
+c += ferve(lambda i: estrela(820, 92, 34, 90 + i))   # a estrela da foto
 x = 388
 c += f'<text x="{x}" y="80" font-size="14" font-weight="700" fill="{COR}">lucas<tspan fill="{FRACO}">@</tspan>smartlcs</text>'
 c += ferve(lambda i: linha(risco([(x, 93), (x + 122, 93)], 30 + i, 1.1), RISCO, 1.4))
