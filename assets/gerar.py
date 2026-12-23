@@ -138,15 +138,9 @@ def icone(x, y, lado, desenho, cor=CIANO, traco=2):
             f'stroke-linecap="round" stroke-linejoin="round">{desenho}</g>')
 
 
-def barra(i, h, cor):
-    d = lambda a: f"M{4.5 + i * 6.5} {24 - a / 2}v{a}"
-    return (f'<path d="{d(h)}" stroke="{cor}"><animate attributeName="d" values="{d(h)};{d(h * 0.5)};{d(h)}" dur="2.4s" '
-            f'begin="-{i * 0.3:.1f}s" repeatCount="indefinite"/></path>')
-
-
 NOTA = '<path d="M28 5H13a4 4 0 0 0-4 4v30a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4V16z M28 5v11h11"/>' + verde("M16 31c3-5 5.5-5 8 0s5 5 8 0")    # logo do NoteeFlow
 QUASAR = f'<ellipse cx="24" cy="24" rx="21" ry="10" transform="rotate(-28 24 24)"/><circle cx="24" cy="24" r="8.5" fill="{VERDE}" stroke="{BG}"/>'    # logo do Quasar
-ONDAS = "".join(barra(i, h, VERDE if i == 3 else CIANO) for i, h in enumerate([8, 20, 30, 40, 30, 20, 8]))
+LIVRO = '<path d="M24 12c-5-4-12-4-19-2v28c7-2 14-2 19 2c5-4 12-4 19-2V10c-7-2-14-2-19 2z M24 12v28"/>' + verde("M11 18h7 M11 25h7 M30 18h7 M30 25h7")    # caderno aberto do Letrário
 PLAYER = '<rect x="4" y="7" width="40" height="34" rx="4"/><path d="M4 16h40"/>' + verde("M20 22.500v12l10-6z")
 LCS = ('<path d="M21.5 4.500a5 5 0 0 1 5 0l13 7.500a5 5 0 0 1 2.5 4.300v15.400a5 5 0 0 1-2.5 4.300l-13 7.500a5 5 0 0 1-5 0l-13-7.500A5 5 0 0 1 6 31.700V16.300A5 5 0 0 1 8.5 12z"/>'
        + verde("M6 21l14.3 8.2 M42 27l-14.3-8.2") + f'<g stroke="{VERDE}"><circle cx="24" cy="16.7" r="4.2"/><circle cx="24" cy="31.3" r="4.2"/></g>')    # logo da SmartLCS
@@ -171,7 +165,7 @@ def painel(nome, i, n, larg, alt, corpo, divisa, vao):
 for k, (nome, desenho, titulo, frase, link) in enumerate([
         ("noteeflow", NOTA, "NoteeFlow", "Notas privadas e offline", True),
         ("quasar", QUASAR, "Quasar Hub", "Automação de vídeos · privado", False),
-        ("voxgeen", ONDAS, "VoxGeen AI", "Texto vira narração com IA", True),
+        ("letrario", LIVRO, "Letrário", "Fonética e latim para Letras", True),
         ("ascii", PLAYER, "ASCII Player", "Vídeo dentro do terminal", True),
         ("smartlcs", LCS, "SmartLCS", "O site da minha empresa", True),
         ("lcstools", CAIXA, "LCS Tools", "Caixa de ferramentas web", True)]):
