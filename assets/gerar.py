@@ -24,8 +24,15 @@ def logo(x, y, lado, arquivo, extra=""):
     return f'<image x="{x}" y="{y}" width="{lado}" height="{lado}" href="data:image/{tipo};base64,{dados}" {extra}/>'
 
 
+def fundo():
+    """Degradê discreto: fundo que clareia para o azul e borda com um toque de ciano e verde."""
+    return (f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{BG}"/><stop offset="1" stop-color="#0a1c30"/></linearGradient>'
+            f'<linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{CIANO}" stop-opacity="0.55"/>'
+            f'<stop offset="0.5" stop-color="{LINHA}"/><stop offset="1" stop-color="{VERDE}" stop-opacity="0.45"/></linearGradient>')
+
+
 def janela(w, h, titulo):
-    return (f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="{BG}" stroke="{LINHA}"/>'
+    return (fundo() + f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="url(#bg)" stroke="url(#bd)"/>'
             f'<circle cx="24" cy="23" r="6" fill="#f87171"/><circle cx="44" cy="23" r="6" fill="#fbbf24"/><circle cx="64" cy="23" r="6" fill="{VERDE}"/>'
             + t(w / 2, 28, titulo, 12, FRACO, extra='text-anchor="middle"') + f'<path d="M1 45H{w-1}" stroke="{LINHA}"/>')
 
@@ -44,43 +51,41 @@ def comando(y, texto):
     return t(32, y, "lucas@smartlcs", 14, VERDE, peso=700) + t(148, y, ":~$", 14, CIANO) + t(184, y, texto, 14)
 
 
-# mandala ASCII do project-mind (js/hero.js), versão pequena: menos camadas para não virar ruído
-def mandala(p, cols, rows, a_):
+# mandala ASCII do project-mind (js/hero.js), em camadas que giram: movimento contínuo (60 fps) sem guardar quadros
+def camada(forma, cols=64, rows=38, cw=3.0, lh=5.2):
+    """Desenha com caracteres, ao redor de (0,0), os pontos onde forma(distância, ângulo) é maior que zero."""
+    a_ = lh / cw
     R = min(cols / 2, rows / 2 * a_) * 0.98
-    linhas = []
+    saida = ""
     for y in range(rows):
-        s = ""
         for x in range(cols):
             dx, dy = x - cols / 2, (y - rows / 2) * a_
-            d = math.hypot(dx, dy) / R
-            if d > 1.02:
-                s += " "
-                continue
-            a = math.atan2(dy, dx)
-            v = 0.0
-            if abs(d - 1) < 0.018 or abs(d - 0.6) < 0.015: v += 1.6                                  # círculos
-            if d > 0.45 and abs(math.cos(4 * (a + p * math.pi / 2)) * d - 0.72) < 0.028: v += 1.3    # estrela de 8
-            if 0.6 < d < 0.96 and abs(math.sin(8 * (a - p * math.pi / 8))) < 0.05: v += 0.7          # raios
-            s += " .:-=+*#%@"[min(9, int(v * 4 + 0.5))]
-        linhas.append(s.rstrip())
-    return linhas
-
-
-def mandala_svg(cx, cy, quadros=24, seg=6, cols=62, rows=36, cw=3.0, lh=5.2):
-    x0, y0 = cx - cols * cw / 2, cy - rows * lh / 2
-    fatia = seg / quadros
-    # anima mesmo com as animações do sistema desligadas (mesma escolha do portfólio); é um giro lento, sem piscar
-    saida = f"<style>.f{{opacity:0;animation:f {seg}s step-end infinite}}@keyframes f{{0%{{opacity:1}}{100/quadros:.4f}%,100%{{opacity:0}}}}</style>"
-    for i in range(quadros):
-        tsp = ""
-        for j, linha in enumerate(mandala(i / quadros, cols, rows, lh / cw)):
-            corte = linha.lstrip()
-            if corte:
-                tsp += f'<tspan x="{x0 + (len(linha) - len(corte)) * cw:.1f}" y="{y0 + j * lh:.1f}" textLength="{len(corte) * cw:.1f}">{escape(corte)}</tspan>'
-        saida += (f'<text class="f" style="animation-delay:-{(quadros - i) % quadros * fatia:.2f}s" xml:space="preserve" '
-                  f'font-family="{MONO}" font-size="5" font-weight="700" fill="{CIANO}" fill-opacity="0.75">{tsp}</text>')
+            v = forma(math.hypot(dx, dy) / R, math.atan2(dy, dx))
+            if v > 0:
+                saida += f'<text x="{(x - cols / 2) * cw:.1f}" y="{(y - rows / 2) * lh + 1.7:.1f}">{" .:-=+*#%@"[min(9, int(v * 4 + 0.5))]}</text>'
     return saida
 
+
+def gira(conteudo, seg, sentido=1):
+    return (f'<g>{conteudo}<animateTransform attributeName="transform" type="rotate" from="0" to="{360 * sentido}" '
+            f'dur="{seg}s" repeatCount="indefinite"/></g>')
+
+
+def mandala_svg(cx, cy):
+    camadas = [
+        (lambda d, a: 1.6 if abs(d - 1) < 0.018 else 0, 48, 1),
+        (lambda d, a: 0.7 if 0.64 < d < 0.95 and abs(math.sin(8 * a)) < 0.05 else 0, 36, 1),
+        (lambda d, a: 1.3 if d > 0.45 and abs(math.cos(4 * a) * d - 0.72) < 0.028 else 0, 24, -1),
+        (lambda d, a: 1.6 if abs(d - 0.6) < 0.015 else 0, 30, -1),
+    ]
+    letras = "".join(gira(camada(forma), seg, sentido) for forma, seg, sentido in camadas)
+    # um pulso fraco que sai da logo
+    pulso = (f'<circle r="32" fill="none" stroke="{VERDE}" stroke-width="1.5"><animate attributeName="r" values="32;104" dur="3.2s" repeatCount="indefinite"/>'
+             '<animate attributeName="stroke-opacity" values="0.55;0" dur="3.2s" repeatCount="indefinite"/></circle>')
+    return (f'<radialGradient id="luz"><stop stop-color="{CIANO}" stop-opacity="0.16"/><stop offset="1" stop-color="{CIANO}" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="cor" gradientUnits="userSpaceOnUse" x1="-90" y1="-90" x2="90" y2="90"><stop stop-color="{CIANO}"/><stop offset="1" stop-color="{VERDE}"/></linearGradient>'
+            f'<g transform="translate({cx} {cy})"><circle r="115" fill="url(#luz)"/>{pulso}'
+            f'<g font-family="{MONO}" font-size="5" font-weight="700" fill="url(#cor)" text-anchor="middle">{letras}</g></g>')
 
 def prompt(y, texto):
     return t(32, y, "$", 15, VERDE, peso=700) + t(52, y, texto, 15, FRACO)
@@ -116,7 +121,7 @@ def digitando(x, y, frases, cw=9.0, tam=15):
 
 # terminal principal
 c = janela(880, 290, "lucas@smartlcs: ~")
-c += mandala_svg(730, 172)
+c += mandala_svg(730, 170)
 c += '<clipPath id="r"><circle cx="730" cy="170" r="30"/></clipPath>' + logo(700, 140, 60, "smartlcs.webp", 'clip-path="url(#r)"')
 c += prompt(80, "whoami")
 c += t(32, 122, "Lucas Silva", 36, TXT, SANS, 800) + t(32, 150, "Fundador da SmartLCS · Engenharia de Software", 16, CIANO, SANS, 600)
@@ -157,7 +162,7 @@ def painel(nome, i, n, larg, alt, corpo, divisa, vao):
     """Painel i de uma fila de n. O vão fica dentro do SVG (o GitHub já soma uns px na vertical), e as pontas da fila alinham com o terminal do topo."""
     w = larg / n
     esq, dir_ = vao * i / n, w - vao * (n - 1 - i) / n
-    c = (f'<rect x="{esq + 1:.2f}" y="1" width="{dir_ - esq - 2:.2f}" height="{alt - 2}" rx="12" fill="{BG}" stroke="{LINHA}"/>')
+    c = (fundo() + f'<rect x="{esq + 1:.2f}" y="1" width="{dir_ - esq - 2:.2f}" height="{alt - 2}" rx="12" fill="url(#bg)" stroke="url(#bd)"/>')
     c += f'<path d="M{esq + divisa:.2f} 1V{alt - 1}" stroke="{LINHA}"/>' if divisa else ""
     salvar(nome, round(w, 2), alt + vao - 2, c + corpo(esq, dir_))
 
@@ -184,5 +189,16 @@ for k, (nome, desenho, titulo, sub) in enumerate([
            + t(e + 80, 47, sub, 12, FRACO) + icone(d - 30, 25, 14, SETA, traco=1.8), 64, 12)
     painel(f"b-{nome}-m", k, 3, 360, 76, lambda e, d: icone((e + d) / 2 - 13, 14, 26, desenho)
            + t(f"{(e + d) / 2:.2f}", 60, titulo, 14, TXT, SANS, 700, 'text-anchor="middle"'), 0, 8)
+
+# títulos que separam os blocos: um comando de terminal e uma linha em degradê até o fim
+for nome, pasta, total in [("projetos", "projetos/", "6 itens"), ("contato", "contato/", "3 links")]:
+    fim = 62 + len(pasta) * 10.8 + 22 + 16
+    salvar(f"s-{nome}", 880, 56, (
+        f'<linearGradient id="ln" gradientUnits="userSpaceOnUse" x1="{fim}" y1="0" x2="780" y2="0"><stop stop-color="{CIANO}" stop-opacity="0.7"/>'
+        f'<stop offset="1" stop-color="{VERDE}" stop-opacity="0.1"/></linearGradient>'
+        f'<rect x="1" y="11" width="878" height="34" rx="8" fill="{BG}"/>'
+        + t(16, 34, "$", 18, VERDE, peso=700) + t(36, 34, "ls", 18, FRACO) + t(68, 34, pasta, 18, "#7dd3fc", peso=700, extra=f'textLength="{len(pasta) * 10.8:.0f}"')
+        + f'<rect x="{fim}" y="27" width="{780 - fim}" height="2" rx="1" fill="url(#ln)"/>'
+        + t(864, 33, total, 13, FRACO, extra='text-anchor="end"')))
 
 print("ok")
