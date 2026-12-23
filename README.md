@@ -1,24 +1,22 @@
-<div align="center">
-
-<img src="assets/header.svg" width="100%" alt="Lucas Silva, fundador da SmartLCS e estudante de Engenharia de Software. Faz sites, sistemas, automações com IA e ferramentas. Aberto a projetos e oportunidades.">
-
-
-</div>
-
-<br>
+<p align="center">
+  <img src="assets/terminal.svg" width="100%" alt="Lucas Silva, fundador da SmartLCS e estudante de Engenharia de Software, de São Paulo. Python, JavaScript e TypeScript. Faz sites, apps, automação com IA e ferramentas em Python.">
+</p>
 
 <img src="assets/s-projetos.svg" width="100%" alt="Projetos">
 
 <p align="center">
-  <a href="https://noteeflow.netlify.app"><picture><source media="(max-width: 1011px)" srcset="assets/p-noteeflow-m.svg"><img src="assets/p-noteeflow.svg" width="50%" alt="NoteeFlow: notas privadas e offline"></picture></a><picture><source media="(max-width: 1011px)" srcset="assets/p-quasar-m.svg"><img src="assets/p-quasar.svg" width="50%" alt="Quasar Hub: automação de canais de vídeo (código privado)"></picture>
-  <a href="https://letrarioo.netlify.app"><picture><source media="(max-width: 1011px)" srcset="assets/p-letrario-m.svg"><img src="assets/p-letrario.svg" width="50%" alt="Letrário: fonética e latim para estudantes de Letras"></picture></a><a href="https://github.com/Rukasudo/ASCII-Video-Player"><picture><source media="(max-width: 1011px)" srcset="assets/p-ascii-m.svg"><img src="assets/p-ascii.svg" width="50%" alt="ASCII Player: vídeo dentro do terminal"></picture></a>
-  <a href="https://smartlcs.netlify.app/"><picture><source media="(max-width: 1011px)" srcset="assets/p-smartlcs-m.svg"><img src="assets/p-smartlcs.svg" width="50%" alt="SmartLCS: o site da minha empresa"></picture></a><a href="https://github.com/Rukasudo/lcstools"><picture><source media="(max-width: 1011px)" srcset="assets/p-lcstools-m.svg"><img src="assets/p-lcstools.svg" width="50%" alt="LCS Tools: caixa de ferramentas web"></picture></a>
+  <a href="https://noteeflow.netlify.app"><img src="assets/p-noteeflow.svg" alt="NoteeFlow: notas que abrem sem internet"></a>
+  <a href="https://letrarioo.netlify.app"><img src="assets/p-letrario.svg" alt="Letrário: fonética e latim para Letras"></a>
+  <a href="https://github.com/Rukasudo/ASCII-Video-Player"><img src="assets/p-ascii.svg" alt="ASCII Player: vídeo dentro do terminal"></a>
+  <a href="https://github.com/Rukasudo/lcstools"><img src="assets/p-lcstools.svg" alt="LCS Tools: texto, datas, contas e sorteio"></a>
+  <a href="https://smartlcs.netlify.app/"><img src="assets/p-smartlcs.svg" alt="SmartLCS: o site da minha empresa"></a>
+  <img src="assets/p-quasar.svg" alt="Quasar Hub: meus vídeos, agendados (código privado)">
 </p>
-
-<br>
 
 <img src="assets/s-contato.svg" width="100%" alt="Contato">
 
 <p align="center">
-  <a href="https://smartlcs.netlify.app/"><picture><source media="(max-width: 1011px)" srcset="assets/b-portfolio-m.svg"><img src="assets/b-portfolio.svg" width="33.33%" alt="Portfólio"></picture></a><a href="https://www.linkedin.com/in/lucassilva369/"><picture><source media="(max-width: 1011px)" srcset="assets/b-linkedin-m.svg"><img src="assets/b-linkedin.svg" width="33.33%" alt="LinkedIn"></picture></a><a href="mailto:lucas.ssx2014@hotmail.com"><picture><source media="(max-width: 1011px)" srcset="assets/b-email-m.svg"><img src="assets/b-email.svg" width="33.33%" alt="E-mail"></picture></a>
+  <a href="https://smartlcs.netlify.app/"><img src="assets/b-portfolio.svg" alt="Portfólio"></a>
+  <a href="https://www.linkedin.com/in/lucassilva369/"><img src="assets/b-linkedin.svg" alt="LinkedIn"></a>
+  <a href="mailto:lucas.ssx2014@hotmail.com"><img src="assets/b-email.svg" alt="E-mail"></a>
 </p>
